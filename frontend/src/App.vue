@@ -54,6 +54,7 @@ const navModules = [
   { label: "备件核对", path: "/spare" },
   { label: "工具借还", path: "/tool" },
   { label: "随手笔记", path: "/note" },
+  { label: "笔记转缺陷", path: "/note-defect" },
   { label: "离线草稿", path: "/draft" },
   { label: "日志复核", path: "/review" },
   { label: "巡检日报", path: "/report" },

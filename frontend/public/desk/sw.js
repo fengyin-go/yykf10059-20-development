@@ -1,10 +1,12 @@
 const prefix = `field-notebook:${self.registration.scope}:`;
-const cacheName = prefix + '4e70b43ba6869ff2';
+const cacheName = prefix + 'note-defect-flow-v2';
 const assets = [
   './index.html',
   './desk.css',
   './main.js',
   './client.js',
+  './desk-core.js',
+  './flow.js',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',

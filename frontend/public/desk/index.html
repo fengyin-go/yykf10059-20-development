@@ -1,9 +1,58 @@
 <!doctype html><html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#166554"><title>巡检随手记</title><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png"><link rel="stylesheet" href="./desk.css">
-</head><body><main><header><a href="/area">业务模块</a><h1>巡检随手记</h1><p>用手机记录点位与观察。首次打开后，可在离线状态下继续填写和保存。</p></header>
-<output id="status" aria-live="polite"></output><section>
-  <h2>现场观察</h2>
+<meta name="theme-color" content="#166554"><title>巡检随手记 · 笔记转缺陷</title><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png"><link rel="stylesheet" href="./desk.css">
+</head><body><main><header><a href="/area">业务模块</a><a href="/note-defect" class="header-link">工作台办理页</a><h1>巡检随手记</h1><p>用手机筛选缺陷词、领取现场笔记、一次办好转缺陷并取回缺陷编号；受理结果自动回写笔记待办。</p></header>
+<output id="status" aria-live="polite"></output>
+
+<section id="flow-section" class="flow-section" data-testid="note-defect-flow" aria-labelledby="flow-title">
+  <div class="flow-head">
+    <h2 id="flow-title">待登记缺陷清单</h2>
+    <p class="flow-sub">先用缺陷词筛选笔记，再按区域搜索未转办的现场记录；同名笔记按最近采集时间排序，领取后只标记你选中的那一条。</p>
+  </div>
+  <form id="flow-filter" class="flow-filter" data-testid="flow-filter">
+    <label class="flow-field"><span>缺陷词</span>
+      <input id="flow-keyword" data-testid="defect-keyword" list="defect-word-list" placeholder="例如：泄漏 / 泵 / 异响" autocomplete="off">
+      <datalist id="defect-word-list"></datalist>
+    </label>
+    <label class="flow-field"><span>区域</span>
+      <input id="flow-region" data-testid="region-filter" list="region-list" placeholder="例如：东区 / 南区" autocomplete="off">
+      <datalist id="region-list"></datalist>
+    </label>
+    <label class="flow-field flow-scope-field"><span>清单范围</span>
+      <select id="flow-scope" data-testid="scope-filter">
+        <option value="pending">未转办（待登记）</option>
+        <option value="all">全部记录</option>
+        <option value="transferred">已转办</option>
+      </select>
+    </label>
+    <div class="flow-btns">
+      <button class="btn primary" type="submit" data-testid="flow-search">筛选</button>
+      <button class="btn secondary" id="flow-reset" type="button" data-testid="flow-reset">重置</button>
+    </div>
+  </form>
+  <div id="keyword-chips" class="chips" aria-label="常用缺陷词"></div>
+  <output id="flow-status" class="flow-status" data-testid="flow-status" aria-live="polite"></output>
+  <div class="flow-summary" id="flow-summary" data-testid="flow-summary"></div>
+  <div id="flow-items" class="flow-list" data-testid="flow-list"></div>
+  <details class="defect-registry" data-testid="defect-registry">
+    <summary>缺陷受理台（缺陷端）<span id="defect-count" class="registry-count"></span></summary>
+    <div id="defect-items" class="defect-items"></div>
+  </details>
+</section>
+
+<div id="flow-modal" class="flow-modal-backdrop" data-testid="flow-modal" hidden>
+  <div class="flow-modal" role="dialog" aria-modal="true" aria-labelledby="flow-modal-title">
+    <h3 id="flow-modal-title"></h3>
+    <div id="flow-modal-body"></div>
+    <div class="flow-modal-actions">
+      <button class="btn secondary" id="flow-modal-cancel" type="button" data-testid="modal-cancel">取消</button>
+      <button class="btn primary" id="flow-modal-ok" type="button" data-testid="modal-ok">确认</button>
+    </div>
+  </div>
+</div>
+
+<section>
+  <h2>现场观察（本机记录）</h2>
   <form id="form">
     <label
       >点位名称<input
@@ -19,7 +68,7 @@
       <button id="locate" class="secondary" type="button">记录当前位置</button
       ><small id="location"></small>
     </div>
-    <p><button>保存到本机</button></p>
+    <p><button type="submit">保存到本机</button></p>
   </form>
 </section>
 <section>
@@ -29,4 +78,4 @@
   </div>
   <div id="items"></div>
 </section>
-</main><script type="module" src="./main.js"></script></body></html>
+</main><script type="module" src="./main.js"></script><script type="module" src="./flow.js"></script></body></html>

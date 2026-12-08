@@ -76,3 +76,18 @@ npm run build
 ## 工作台使用
 
 移动入口 /desk/index.html。使用 HTTPS 或 localhost 首次在线打开。草稿存于 localStorage，确认的日志存于 IndexedDB。支持定位、离线重开及 JSON 导出，数据按设备及站点保留。
+
+## 笔记转缺陷（一次办理）
+
+随手笔记支持文字检索，并新增「待登记缺陷清单」把还需转为缺陷的笔记单独挑出，覆盖从手机筛选、办缺陷到取回原号的一次办理：
+
+- 手机端：`/desk/index.html` 顶部「待登记缺陷清单」（领域内核 `public/desk/desk-core.js`，界面 `public/desk/flow.js`）。
+- 办公端：路由 `/note-defect`（`src/views/NoteDefectView.vue` + `NoteDefectPanel.vue`），并内嵌在 `/note` 随手笔记工作台顶部。
+- 先用**缺陷词**（如 泄漏、泵、异响、振动，也可手输任意故障文字）筛选笔记，再按**区域**搜索；默认范围为「未转办（待登记）」。同名笔记按**最近采集时间倒序**排列，身份以笔记稳定 key（`note:<id>`）区分，同题不同现场互不影响。
+- 「领取」按笔记 key 落台账，重开筛选列表后只有被领取的那一条显示 `已领取` 标记，同题其他条目仍可办理。
+- 「转办缺陷」在缺陷模块建档并生成 `DEFE-YYYYMMDD-###` 编号，受理结果回写笔记 `待办标记`/`缺陷编号`；转办按笔记 key **幂等**：同一笔记的两个搜索页、锁屏后旧页面重复提交，都只认首次缺陷号，不会重复建缺陷；其他现场的同名笔记可独立办理。
+- 「取回原号」读取台账与缺陷受理台；受理有短暂回传时延，页面会轮询并在跨标签/跨页面（`storage` 事件 + BroadcastChannel）后自动刷新。
+- 首次转办时固化**原文快照**（台账 `sourceText` 与笔记扩展字段 `转办原文快照`）；之后「补充说明」或现场补写只更新现行原文，「转办原文」随时可查回首次转办所用文字。
+- 关联设备只写入 `关联设备编号` 并追加附注，**不会**把笔记移出待登记清单，也不会覆盖故障文字；同一条笔记同时有泵号和故障描述时，仍可用故障词检索到。
+- 数据契约：业务行仍在 `localStorage` 的 `patrol-notes:entries`（`note`/`defect` 等模块），领取与转办台账在 `patrol-notes:note-flow:v1`；手机旧版 IndexedDB（`field-notebook-v1/observations`）的本机观察会自动并入清单。浏览器控制台可用 `window.NoteDeskFlow`（手机端）/ `window.NoteDefectFlow`（工作台端）调用同一套领域函数。
+
